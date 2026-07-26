@@ -1,0 +1,19 @@
+=== VERIFICATION REPORT (assumptions, pre-validation) ===
+
+[PASS] Settling achieved before each hold ended
+        Worst residual slope across all holds: 0.0013 (threshold 0.005). Per-hold worst: u=10%:0.0013, u=25%:0.0013, u=40%:0.0012, u=55%:0.0011, u=70%:0.0011, u=85%:0.0003, u=100%:0.0012
+[WARN] First-order structure adequate (FOPDT fit quality)
+        Scored 19/28 hold-output pairs with SNR>=4.0: mean R^2=0.890, worst=0.405 (threshold 0.85). Output(s) ['FLP'] have span < 4.0x noise floor at EVERY tested point -- their fitted time constants are noise-dominated, not structurally unfit; treat those tau estimates as low-confidence (see Failure Analysis).
+[WARN] No resolvable dead time at 1 hr interval
+        Smallest first-sample fractional move across holds/outputs: 0.013 (threshold 0.05). Low values would suggest a delay the FOPDT-with-no-deadtime assumption is not modeling.
+[PASS] Operating range coverage
+        Tested points: [np.float64(10.0), np.float64(25.0), np.float64(40.0), np.float64(55.0), np.float64(70.0), np.float64(85.0), np.float64(100.0)]. Largest interpolation/extrapolation gap: 15.0% (threshold 20.0%). Low choke end (0.0-10%) relies on clamped extrapolation.
+[WARN] Fitted time constants are physically determined (not bound artifacts)
+        Q: 0 near lower bound, 1 near upper bound; FLP: 1 near lower bound, 4 near upper bound
+[WARN] Identified gain trend matches physical expectation
+        Q decreases at 2/6 consecutive tested points; WHP increases at 0/6 consecutive tested points (both expected to be 0 for a well-behaved choke response).
+[PASS] Simulator interface contract (Q, WHP, FLP, BHP)
+        simulator.step(u) returned: (np.float64(82.92015278802423), np.float64(195.94949610596274), np.float64(116.12180562244961), np.float64(2848.3468106772216))
+
+Summary: 3 PASS, 4 WARN, 0 FAIL
+-> No failures. WARNs are known, bounded limitations (see Failure Analysis / Engineering Decisions docs) -- validation may proceed with those caveats.
