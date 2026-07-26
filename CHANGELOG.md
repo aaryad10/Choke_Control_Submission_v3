@@ -1,3 +1,65 @@
+# Changes made for Round 3 — AI/ML enhancement layer
+
+Core engineering (identification.py, model.py, mpc.py, baseline_pid.py,
+mock_simulator.py, evaluate.py, verification.py, confidence.py,
+industrial_kpis.py) is UNCHANGED from Round 2. This round adds a new,
+purely additive, optional package, `code/ai/`, wrapped around the
+unmodified `MPCController` with a hard fail-safe fallback. Nothing in the
+submitted control path depends on it.
+
+Additions:
+
+1. `code/ai/online_identification.py` — `RecursiveGainAdapter`: recursive
+   LMS-style adaptation of the steady-state gain table from closed-loop
+   data, bounded to ±15% cumulative drift and rate-limited per step.
+
+2. `code/ai/anomaly_detection.py` — `AnomalyDetector`: EWMA residual +
+   z-score anomaly/fault-likelihood scoring, rule-based and auditable
+   (not a learned classifier), with the baseline update down-weighted on
+   flagged-anomalous samples so a sustained fault can't get absorbed into
+   the detector's own "normal" (a real failure mode found and fixed during
+   evaluation — see ENGINEERING_REVIEW.md §9.3).
+
+3. `code/ai/forecasting.py` — `HoltForecaster`: advisory-only short-horizon
+   trend forecast (Holt's linear trend). Not read by the controller.
+
+4. `code/ai/adaptive_tuning.py` — `compute_adaptive_margin()`: rule-based
+   safety-margin scaling (up only, never down) from model confidence and
+   fault likelihood.
+
+5. `code/ai/ai_pipeline.py` — `AIEnhancedMPC`: orchestrates the above
+   around the unmodified `MPCController`; any exception in the AI path
+   falls back to the plain, verified controller on the original model for
+   that step.
+
+6. `code/demo/drifting_simulator.py` — test-only plant (kept separate from
+   `demo/mock_simulator.py`) adding reservoir depletion and injectable
+   sensor faults, used only to evaluate the AI layer honestly.
+
+7. `code/run_ai_evaluation.py` — runs the AI layer against the drifting
+   plant and produces the measured results below (see
+   `plots/ai_evaluation_summary.json` for full numbers).
+
+**Measured results (250-step drift run, seed-matched static vs. AI-enhanced
+MPC on the same plant):**
+
+- Constraint violations: static MPC = 8, AI-enhanced MPC = 0.
+- Tracked gain-table drift: reached its configured cap of 15% (disclosed
+  limitation — see ENGINEERING_REVIEW.md §9.3, not exceeded further by
+  design).
+- AI-layer overhead: 4.28 ms/step mean, 7.23 ms/step max (negligible
+  against the 1-hour control budget).
+- Forecast accuracy (advisory only): RMSE 0.478 bbl/hr, MAPE 0.535%.
+- Anomaly detection: fault injected during a transient was detected 3
+  steps later; the same fault injected at steady state was **not**
+  detected within the test window — disclosed as a genuine, measured
+  limitation of a residual-based detector, not hidden.
+
+8. `code/make_architecture_diagram.py` — generates
+   `plots/ai_architecture.png` (hybrid AI+MPC block diagram).
+
+---
+
 # Changes made for Round 2 refinement
 
 Core engineering (identification.py, model.py, mpc.py, run_scenarios.py,

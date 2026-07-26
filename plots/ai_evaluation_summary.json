@@ -1,0 +1,26 @@
+{
+  "drift_experiment": {
+    "static_violations": 8,
+    "ai_violations": 0,
+    "max_gain_drift_frac": 0.15,
+    "n_fallbacks": 0,
+    "n_steps": 250,
+    "ai_step_time_ms_mean": 4.284359391999715,
+    "ai_step_time_ms_max": 7.231667000041853
+  },
+  "forecast_accuracy": {
+    "rmse_bbl_hr": 0.4780716316523679,
+    "mape_pct": 0.5350997396941428,
+    "n_points": 249
+  },
+  "anomaly_transient": {
+    "fault_step": 50,
+    "detected_step": 53,
+    "detection_delay_steps": 3
+  },
+  "anomaly_steady_state": {
+    "fault_step": 50,
+    "detected_step": null,
+    "detection_delay_steps": null
+  }
+}
